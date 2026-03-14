@@ -1,0 +1,1405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TradeCircle — India's Trading Network</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&family=Inter:wght@300;400;500&display=swap" rel="stylesheet"/>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #080b0f;
+    --bg2: #0d1117;
+    --bg3: #111820;
+    --surface: #141c26;
+    --surface2: #1a2535;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --text: #e8edf2;
+    --muted: #6b7d8f;
+    --accent: #00d4a0;
+    --accent2: #0ea5e9;
+    --red: #ff4d6a;
+    --green: #00d4a0;
+    --amber: #f59e0b;
+    --font-display: 'Syne', sans-serif;
+    --font-mono: 'DM Mono', monospace;
+    --font-body: 'Inter', sans-serif;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    font-size: 15px;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE TEXTURE ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 48px;
+    height: 64px;
+    background: rgba(8,11,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: var(--font-display);
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+    list-style: none;
+  }
+  .nav-links a {
+    color: var(--muted);
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--text); }
+
+  .nav-cta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  .btn-ghost {
+    padding: 8px 18px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    background: transparent;
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { color: var(--text); border-color: rgba(255,255,255,0.25); }
+
+  .btn-primary {
+    padding: 8px 20px;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    color: #000;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+    letter-spacing: 0.01em;
+  }
+  .btn-primary:hover { background: #00e8b0; transform: translateY(-1px); }
+
+  /* ── TICKER ── */
+  .ticker-bar {
+    position: fixed;
+    top: 64px; left: 0; right: 0;
+    z-index: 99;
+    height: 32px;
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+  }
+  .ticker-inner {
+    display: flex;
+    gap: 40px;
+    animation: ticker 30s linear infinite;
+    white-space: nowrap;
+    padding-left: 100%;
+  }
+  @keyframes ticker {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+  }
+  .tick-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+  }
+  .tick-sym { color: var(--text); font-weight: 500; }
+  .tick-price { color: var(--muted); }
+  .tick-chg.up { color: var(--green); }
+  .tick-chg.dn { color: var(--red); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 100vh;
+    padding-top: 120px;
+    padding-bottom: 80px;
+    display: flex;
+    align-items: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Grid background */
+  .hero::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,255,255,0.025) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,255,255,0.025) 1px, transparent 1px);
+    background-size: 48px 48px;
+    mask-image: radial-gradient(ellipse 80% 70% at 50% 50%, black 30%, transparent 100%);
+    pointer-events: none;
+  }
+
+  /* Glow orbs */
+  .orb {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    pointer-events: none;
+  }
+  .orb-1 { width: 600px; height: 600px; background: rgba(0,212,160,0.08); top: -100px; left: -100px; }
+  .orb-2 { width: 500px; height: 500px; background: rgba(14,165,233,0.06); top: 200px; right: -150px; }
+  .orb-3 { width: 400px; height: 400px; background: rgba(245,158,11,0.04); bottom: 0; left: 30%; }
+
+  .hero-content {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .hero-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 5px 12px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,212,160,0.3);
+    background: rgba(0,212,160,0.05);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 24px;
+  }
+  .hero-label::before {
+    content: '';
+    width: 6px; height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+    animation: pulse-dot 2s ease-in-out infinite;
+  }
+  @keyframes pulse-dot {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(0.7); }
+  }
+
+  h1 {
+    font-family: var(--font-display);
+    font-size: clamp(42px, 5.5vw, 68px);
+    font-weight: 800;
+    line-height: 1.05;
+    letter-spacing: -2px;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  h1 .accent { color: var(--accent); }
+  h1 .line2 { display: block; color: var(--muted); }
+
+  .hero-sub {
+    font-size: 17px;
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 480px;
+    margin-bottom: 36px;
+    font-weight: 300;
+  }
+
+  .hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+
+  .btn-hero {
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 600;
+    color: #000;
+    background: var(--accent);
+    border: none;
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-hero:hover { background: #00e8b0; transform: translateY(-2px); box-shadow: 0 8px 30px rgba(0,212,160,0.25); }
+
+  .btn-outline {
+    padding: 14px 28px;
+    border-radius: 8px;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    background: transparent;
+    border: 1px solid var(--border2);
+    cursor: pointer;
+    text-decoration: none;
+    transition: all 0.2s;
+  }
+  .btn-outline:hover { border-color: rgba(255,255,255,0.3); background: rgba(255,255,255,0.03); }
+
+  .hero-stats {
+    display: flex;
+    gap: 32px;
+    margin-top: 40px;
+    padding-top: 40px;
+    border-top: 1px solid var(--border);
+  }
+  .stat-item {}
+  .stat-num {
+    font-family: var(--font-display);
+    font-size: 28px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -1px;
+  }
+  .stat-label {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* ── FEED MOCKUP ── */
+  .feed-mockup {
+    position: relative;
+  }
+  .feed-frame {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 1px rgba(255,255,255,0.05),
+      0 40px 80px rgba(0,0,0,0.5),
+      0 0 100px rgba(0,212,160,0.04);
+  }
+  .frame-header {
+    background: var(--bg2);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-r { background: #ff5f56; }
+  .dot-y { background: #ffbd2e; }
+  .dot-g { background: #27c93f; }
+  .frame-title {
+    flex: 1;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+
+  .feed-body { padding: 16px; display: flex; flex-direction: column; gap: 12px; }
+
+  .feed-card {
+    background: var(--bg2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    transition: border-color 0.2s;
+  }
+  .feed-card:hover { border-color: var(--border2); }
+
+  .feed-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .feed-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .avatar {
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    flex-shrink: 0;
+  }
+  .av-green { background: rgba(0,212,160,0.15); color: var(--accent); border: 1px solid rgba(0,212,160,0.3); }
+  .av-blue  { background: rgba(14,165,233,0.15); color: var(--accent2); border: 1px solid rgba(14,165,233,0.3); }
+  .av-amber { background: rgba(245,158,11,0.15); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+
+  .feed-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .feed-handle { font-size: 11px; color: var(--muted); }
+
+  .pnl-badge {
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: var(--font-mono);
+  }
+  .pnl-up { background: rgba(0,212,160,0.12); color: var(--green); border: 1px solid rgba(0,212,160,0.2); }
+  .pnl-dn { background: rgba(255,77,106,0.12); color: var(--red); border: 1px solid rgba(255,77,106,0.2); }
+
+  .feed-text { font-size: 12.5px; color: var(--muted); line-height: 1.6; margin-bottom: 10px; }
+  .feed-text strong { color: var(--text); }
+
+  .feed-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+  .tag {
+    padding: 2px 8px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    font-family: var(--font-mono);
+  }
+  .tag-teal { background: rgba(0,212,160,0.08); color: var(--accent); }
+  .tag-blue { background: rgba(14,165,233,0.08); color: var(--accent2); }
+
+  .mini-chart {
+    height: 36px;
+    display: flex;
+    align-items: flex-end;
+    gap: 2px;
+    margin: 10px 0;
+  }
+  .bar {
+    flex: 1;
+    border-radius: 2px;
+    min-height: 4px;
+    opacity: 0.7;
+  }
+  .bar.up { background: var(--green); }
+  .bar.dn { background: var(--red); }
+
+  .feed-footer {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-top: 8px;
+    padding-top: 8px;
+    border-top: 1px solid var(--border);
+  }
+  .feed-action {
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .feed-action:hover { color: var(--accent); }
+  .feed-action svg { width: 12px; height: 12px; }
+
+  .verified-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 3px;
+    padding: 1px 5px;
+    border-radius: 3px;
+    font-size: 9px;
+    font-weight: 700;
+    background: rgba(0,212,160,0.12);
+    color: var(--accent);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-left: 4px;
+  }
+  .verified-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); }
+
+  /* ── SECTIONS ── */
+  section {
+    position: relative;
+    z-index: 1;
+  }
+
+  .section-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0 48px;
+  }
+
+  /* ── LOGOS / TRUSTED BY ── */
+  .trust-section {
+    padding: 60px 0;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+    background: var(--bg2);
+  }
+  .trust-label {
+    text-align: center;
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 32px;
+  }
+  .trust-logos {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 48px;
+    flex-wrap: wrap;
+  }
+  .trust-logo {
+    font-family: var(--font-display);
+    font-size: 16px;
+    font-weight: 700;
+    color: rgba(255,255,255,0.2);
+    letter-spacing: -0.5px;
+    transition: color 0.2s;
+  }
+  .trust-logo:hover { color: rgba(255,255,255,0.4); }
+
+  /* ── FEATURES ── */
+  .features-section {
+    padding: 100px 0;
+  }
+  .section-label {
+    display: inline-block;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--accent);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-family: var(--font-display);
+    font-size: clamp(32px, 4vw, 48px);
+    font-weight: 800;
+    letter-spacing: -1.5px;
+    line-height: 1.1;
+    margin-bottom: 16px;
+  }
+  .section-sub {
+    font-size: 17px;
+    color: var(--muted);
+    max-width: 540px;
+    font-weight: 300;
+    line-height: 1.7;
+  }
+
+  .features-header { margin-bottom: 60px; }
+
+  .features-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .feature-card {
+    background: var(--bg);
+    padding: 36px 32px;
+    transition: background 0.2s;
+  }
+  .feature-card:hover { background: var(--surface); }
+
+  .feature-icon {
+    width: 40px; height: 40px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+    margin-bottom: 20px;
+  }
+  .fi-green { background: rgba(0,212,160,0.1); border: 1px solid rgba(0,212,160,0.2); }
+  .fi-blue  { background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.2); }
+  .fi-amber { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.2); }
+  .fi-red   { background: rgba(255,77,106,0.1); border: 1px solid rgba(255,77,106,0.2); }
+  .fi-purple{ background: rgba(139,92,246,0.1); border: 1px solid rgba(139,92,246,0.2); }
+  .fi-teal  { background: rgba(20,184,166,0.1); border: 1px solid rgba(20,184,166,0.2); }
+
+  .feature-title {
+    font-family: var(--font-display);
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 10px;
+    letter-spacing: -0.3px;
+  }
+  .feature-desc {
+    font-size: 13.5px;
+    color: var(--muted);
+    line-height: 1.7;
+    font-weight: 300;
+  }
+
+  /* ── LEADERBOARD SECTION ── */
+  .leader-section {
+    padding: 100px 0;
+    background: var(--bg2);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .leader-content {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 80px;
+    align-items: center;
+  }
+
+  .leaderboard {
+    background: var(--surface);
+    border: 1px solid var(--border2);
+    border-radius: 16px;
+    overflow: hidden;
+  }
+  .lb-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .lb-title {
+    font-family: var(--font-display);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .lb-filter {
+    display: flex;
+    gap: 4px;
+  }
+  .lb-tab {
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: var(--font-mono);
+  }
+  .lb-tab.active { background: rgba(0,212,160,0.1); color: var(--accent); }
+
+  .lb-row {
+    display: flex;
+    align-items: center;
+    padding: 14px 20px;
+    gap: 14px;
+    border-bottom: 1px solid var(--border);
+    transition: background 0.2s;
+    cursor: pointer;
+  }
+  .lb-row:hover { background: rgba(255,255,255,0.02); }
+  .lb-row:last-child { border-bottom: none; }
+
+  .lb-rank {
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    width: 20px;
+    text-align: center;
+  }
+  .lb-rank.top { color: var(--amber); font-weight: 700; }
+
+  .lb-info { flex: 1; }
+  .lb-name { font-size: 13px; font-weight: 600; color: var(--text); }
+  .lb-sub { font-size: 11px; color: var(--muted); margin-top: 1px; }
+
+  .lb-stats { text-align: right; }
+  .lb-return {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 700;
+    color: var(--green);
+  }
+  .lb-return.dn { color: var(--red); }
+  .lb-trades { font-size: 10px; color: var(--muted); margin-top: 1px; }
+
+  .lb-verified {
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: rgba(0,212,160,0.15);
+    border: 1px solid rgba(0,212,160,0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8px;
+    color: var(--accent);
+  }
+
+  /* ── COMPLIANCE SECTION ── */
+  .compliance-section {
+    padding: 80px 0;
+  }
+  .compliance-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 16px;
+    margin-top: 48px;
+  }
+  .comp-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .comp-icon {
+    font-size: 28px;
+    margin-bottom: 12px;
+    display: block;
+  }
+  .comp-title {
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 6px;
+  }
+  .comp-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  /* ── CTA SECTION ── */
+  .cta-section {
+    padding: 120px 0;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, rgba(0,212,160,0.06) 0%, transparent 70%);
+    pointer-events: none;
+  }
+  .cta-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 14px;
+    border-radius: 20px;
+    border: 1px solid rgba(0,212,160,0.2);
+    background: rgba(0,212,160,0.04);
+    font-size: 12px;
+    color: var(--accent);
+    font-weight: 500;
+    margin-bottom: 28px;
+  }
+  .cta-section h2 {
+    font-family: var(--font-display);
+    font-size: clamp(36px, 5vw, 60px);
+    font-weight: 800;
+    letter-spacing: -2px;
+    margin-bottom: 20px;
+  }
+  .cta-section p {
+    font-size: 18px;
+    color: var(--muted);
+    max-width: 480px;
+    margin: 0 auto 40px;
+    font-weight: 300;
+  }
+  .cta-input-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .cta-input {
+    flex: 1;
+    padding: 12px 16px;
+    border-radius: 8px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 14px;
+    outline: none;
+    font-family: var(--font-body);
+    transition: border-color 0.2s;
+  }
+  .cta-input::placeholder { color: var(--muted); }
+  .cta-input:focus { border-color: rgba(0,212,160,0.5); }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 40px 48px;
+    background: var(--bg2);
+  }
+  .footer-inner {
+    max-width: 1200px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 16px;
+  }
+  .footer-left {
+    display: flex;
+    align-items: center;
+    gap: 24px;
+  }
+  .footer-copy {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .footer-links {
+    display: flex;
+    gap: 20px;
+  }
+  .footer-links a {
+    font-size: 12px;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--text); }
+
+  .footer-sebi {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border-radius: 5px;
+    border: 1px solid var(--border);
+    background: rgba(255,255,255,0.02);
+    font-size: 11px;
+    color: var(--muted);
+    font-family: var(--font-mono);
+  }
+  .sebi-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
+
+  .nav-mini-form {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.3s;
+    margin-right: 8px;
+  }
+  .nav-mini-form.visible {
+    opacity: 1;
+    pointer-events: all;
+  }
+  .nav-mini-input {
+    padding: 7px 12px;
+    border-radius: 6px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text);
+    font-size: 12px;
+    outline: none;
+    font-family: var(--font-body);
+    width: 200px;
+    transition: border-color 0.2s;
+  }
+  .nav-mini-input::placeholder { color: var(--muted); }
+  .nav-mini-input:focus { border-color: rgba(0,212,160,0.5); }
+  .nav-mini-msg { font-size: 11px; color: var(--accent); font-family: var(--font-mono); white-space: nowrap; }
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .fade-up {
+    animation: fadeUp 0.7s ease forwards;
+    opacity: 0;
+  }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.35s; }
+  .delay-4 { animation-delay: 0.5s; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 900px) {
+    nav { padding: 0 24px; }
+    .nav-links { display: none; }
+    .hero-content { grid-template-columns: 1fr; gap: 48px; padding: 0 24px; }
+    .feed-mockup { display: none; }
+    .features-grid { grid-template-columns: 1fr 1fr; }
+    .leader-content { grid-template-columns: 1fr; gap: 40px; }
+    .compliance-grid { grid-template-columns: 1fr 1fr; }
+    .section-inner { padding: 0 24px; }
+    footer { padding: 32px 24px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo">
+    <span class="logo-dot"></span>
+    TradeCircle
+  </a>
+  <ul class="nav-links">
+    <li><a href="#features">Features</a></li>
+    <li><a href="#leaderboard">Leaderboard</a></li>
+    <li><a href="#compliance">Compliance</a></li>
+    <li><a href="#">Brokers</a></li>
+  </ul>
+  <div class="nav-cta">
+    <div class="nav-mini-form" id="nav-mini-form">
+      <input type="email" class="nav-mini-input" id="nav-email" placeholder="your@email.com"/>
+      <button class="btn-primary" id="nav-btn" onclick="submitNavEmail()" style="font-size:12px;padding:7px 14px;">Join waitlist</button>
+      <span class="nav-mini-msg" id="nav-msg" style="display:none">✓ You're in!</span>
+    </div>
+    <a href="#waitlist-section" class="btn-primary" id="nav-cta-btn" onclick="document.getElementById('waitlist-section').scrollIntoView({behavior:'smooth'});return false;">Get early access</a>
+  </div>
+</nav>
+
+<!-- TICKER -->
+<div class="ticker-bar">
+  <div class="ticker-inner">
+    <span class="tick-item"><span class="tick-sym">NIFTY50</span><span class="tick-price">22,419.95</span><span class="tick-chg up">+0.82%</span></span>
+    <span class="tick-item"><span class="tick-sym">SENSEX</span><span class="tick-price">73,953.31</span><span class="tick-chg up">+0.76%</span></span>
+    <span class="tick-item"><span class="tick-sym">BANKNIFTY</span><span class="tick-price">48,201.45</span><span class="tick-chg dn">-0.14%</span></span>
+    <span class="tick-item"><span class="tick-sym">RELIANCE</span><span class="tick-price">2,874.30</span><span class="tick-chg up">+1.23%</span></span>
+    <span class="tick-item"><span class="tick-sym">INFY</span><span class="tick-price">1,542.10</span><span class="tick-chg dn">-0.62%</span></span>
+    <span class="tick-item"><span class="tick-sym">TCS</span><span class="tick-price">3,891.75</span><span class="tick-chg up">+0.34%</span></span>
+    <span class="tick-item"><span class="tick-sym">HDFC</span><span class="tick-price">1,623.40</span><span class="tick-chg up">+1.09%</span></span>
+    <span class="tick-item"><span class="tick-sym">TATAMOTORS</span><span class="tick-price">948.55</span><span class="tick-chg up">+2.17%</span></span>
+    <span class="tick-item"><span class="tick-sym">NIFTY50</span><span class="tick-price">22,419.95</span><span class="tick-chg up">+0.82%</span></span>
+    <span class="tick-item"><span class="tick-sym">SENSEX</span><span class="tick-price">73,953.31</span><span class="tick-chg up">+0.76%</span></span>
+    <span class="tick-item"><span class="tick-sym">BANKNIFTY</span><span class="tick-price">48,201.45</span><span class="tick-chg dn">-0.14%</span></span>
+    <span class="tick-item"><span class="tick-sym">RELIANCE</span><span class="tick-price">2,874.30</span><span class="tick-chg up">+1.23%</span></span>
+    <span class="tick-item"><span class="tick-sym">INFY</span><span class="tick-price">1,542.10</span><span class="tick-chg dn">-0.62%</span></span>
+    <span class="tick-item"><span class="tick-sym">TCS</span><span class="tick-price">3,891.75</span><span class="tick-chg up">+0.34%</span></span>
+    <span class="tick-item"><span class="tick-sym">HDFC</span><span class="tick-price">1,623.40</span><span class="tick-chg up">+1.09%</span></span>
+    <span class="tick-item"><span class="tick-sym">TATAMOTORS</span><span class="tick-price">948.55</span><span class="tick-chg up">+2.17%</span></span>
+  </div>
+</div>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="orb orb-1"></div>
+  <div class="orb orb-2"></div>
+  <div class="orb orb-3"></div>
+
+  <div class="hero-content">
+    <div>
+      <div class="hero-label fade-up">India's First Verified Trading Network</div>
+      <h1 class="fade-up delay-1">
+        Trade smarter.
+        <span class="accent">Together.</span>
+        <span class="line2">With real proof.</span>
+      </h1>
+      <p class="hero-sub fade-up delay-2">
+        Connect with India's best traders. Share verified P&L, discuss market ideas, and follow portfolios backed by real broker data — not screenshots.
+      </p>
+      <div class="hero-actions fade-up delay-3">
+        <a href="#waitlist-section" class="btn-hero" onclick="document.getElementById('waitlist-section').scrollIntoView({behavior:'smooth'});return false;">Start for free</a>
+        <a href="#features" class="btn-outline">See how it works</a>
+      </div>
+      <div class="hero-stats fade-up delay-4">
+        <div class="stat-item">
+          <div class="stat-num">50K+</div>
+          <div class="stat-label">Waitlist members</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">₹2.4Cr</div>
+          <div class="stat-label">Avg verified P&L</div>
+        </div>
+        <div class="stat-item">
+          <div class="stat-num">12+</div>
+          <div class="stat-label">Broker integrations</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FEED MOCKUP -->
+    <div class="feed-mockup fade-up delay-2">
+      <div class="feed-frame">
+        <div class="frame-header">
+          <span class="dot dot-r"></span>
+          <span class="dot dot-y"></span>
+          <span class="dot dot-g"></span>
+          <span class="frame-title">tradecircle.in — Live Feed</span>
+        </div>
+        <div class="feed-body">
+          <!-- Card 1 -->
+          <div class="feed-card">
+            <div class="feed-top">
+              <div class="feed-user">
+                <div class="avatar av-green">RS</div>
+                <div>
+                  <div class="feed-name">Rahul Sharma <span class="verified-badge"><span class="verified-dot"></span> VERIFIED</span></div>
+                  <div class="feed-handle">@rahul_trades · NSE Equity</div>
+                </div>
+              </div>
+              <div class="pnl-badge pnl-up">+₹84,200</div>
+            </div>
+            <div class="mini-chart">
+              <div class="bar dn" style="height:30%"></div>
+              <div class="bar dn" style="height:45%"></div>
+              <div class="bar up" style="height:60%"></div>
+              <div class="bar up" style="height:55%"></div>
+              <div class="bar up" style="height:80%"></div>
+              <div class="bar up" style="height:70%"></div>
+              <div class="bar up" style="height:90%"></div>
+              <div class="bar up" style="height:100%"></div>
+            </div>
+            <div class="feed-text"><strong>BANKNIFTY call</strong> paying off beautifully. Entered at 47,800 CE — thesis was RBI policy pause. Market agreed. Adding more if it crosses 48,500 🎯</div>
+            <div class="feed-tags">
+              <span class="tag tag-teal">$BANKNIFTY</span>
+              <span class="tag tag-blue">Options</span>
+              <span class="tag tag-teal">$RBI</span>
+            </div>
+            <div class="feed-footer">
+              <span class="feed-action">♥ 342 likes</span>
+              <span class="feed-action">↩ 41 reposts</span>
+              <span class="feed-action">💬 28 comments</span>
+            </div>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="feed-card">
+            <div class="feed-top">
+              <div class="feed-user">
+                <div class="avatar av-blue">PK</div>
+                <div>
+                  <div class="feed-name">Priya Krishnan <span class="verified-badge"><span class="verified-dot"></span> SEBI RIA</span></div>
+                  <div class="feed-handle">@priya_fno · F&O Specialist</div>
+                </div>
+              </div>
+              <div class="pnl-badge pnl-dn">-₹12,500</div>
+            </div>
+            <div class="feed-text">Sharing my loss today too — <strong>INFY put</strong> didn't work out. Results were better than expected. Cutting loss, no ego. P&L is linked, see the full trade log below.</div>
+            <div class="feed-tags">
+              <span class="tag tag-blue">$INFY</span>
+              <span class="tag tag-teal">Results Play</span>
+            </div>
+            <div class="feed-footer">
+              <span class="feed-action">♥ 891 likes</span>
+              <span class="feed-action">↩ 203 reposts</span>
+              <span class="feed-action">💬 115 comments</span>
+            </div>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="feed-card">
+            <div class="feed-top">
+              <div class="feed-user">
+                <div class="avatar av-amber">AM</div>
+                <div>
+                  <div class="feed-name">Arjun Mehta</div>
+                  <div class="feed-handle">@arjun_smallcap · Value Investor</div>
+                </div>
+              </div>
+              <div class="pnl-badge pnl-up">+₹2.1L</div>
+            </div>
+            <div class="feed-text">This is why I love <strong>smallcaps in Bharat</strong>. Held KPIT for 8 months. Thesis: EV software transition in India 5 years ahead of global estimates.</div>
+            <div class="feed-tags">
+              <span class="tag tag-teal">$KPIT</span>
+              <span class="tag tag-blue">EV</span>
+              <span class="tag tag-teal">Smallcap</span>
+            </div>
+            <div class="feed-footer">
+              <span class="feed-action">♥ 1.2K likes</span>
+              <span class="feed-action">↩ 340 reposts</span>
+              <span class="feed-action">💬 78 comments</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TRUST / PARTNER LOGOS -->
+<div class="trust-section">
+  <div class="section-inner">
+    <div class="trust-label">Integrates with India's leading brokers</div>
+    <div class="trust-logos">
+      <span class="trust-logo">Zerodha</span>
+      <span class="trust-logo">Groww</span>
+      <span class="trust-logo">Upstox</span>
+      <span class="trust-logo">Angel One</span>
+      <span class="trust-logo">ICICI Direct</span>
+      <span class="trust-logo">HDFC Sec</span>
+      <span class="trust-logo">Kotak</span>
+    </div>
+  </div>
+</div>
+
+<!-- FEATURES -->
+<section class="features-section" id="features">
+  <div class="section-inner">
+    <div class="features-header">
+      <span class="section-label">// what makes us different</span>
+      <h2 class="section-title">Built for traders,<br/>not influencers.</h2>
+      <p class="section-sub">Every feature is designed around one idea: proof over claims. Anyone can post a screenshot. Only TradeCircle users have their broker-verified P&L tied to every post.</p>
+    </div>
+
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon fi-green">✓</div>
+        <div class="feature-title">Verified P&L Badges</div>
+        <div class="feature-desc">Connect your broker via secure API. Every trade you post is automatically verified and stamped with real P&L data — no manual entry, no faking.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-blue">◎</div>
+        <div class="feature-title">Live Trade Feed</div>
+        <div class="feature-desc">Follow traders you trust and see their real-time calls, entries, exits, and P&L as they happen. Filter by instrument, strategy, or time horizon.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-amber">▲</div>
+        <div class="feature-title">Portfolio Leaderboard</div>
+        <div class="feature-desc">Weekly and monthly rankings based on verified returns, win rate, and risk-adjusted performance. Earned, not bought.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-purple">⊗</div>
+        <div class="feature-title">Market Intelligence</div>
+        <div class="feature-desc">Crowd-sourced sentiment on stocks, sectors, and F&O. See what verified traders are accumulating or exiting — before it shows up on screeners.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-red">◉</div>
+        <div class="feature-title">Watchlist Sharing</div>
+        <div class="feature-desc">Share your watchlists publicly or with a private circle. Follow specific portfolios and get notified when they make moves.</div>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon fi-teal">⌘</div>
+        <div class="feature-title">SEBI-Safe by Design</div>
+        <div class="feature-desc">Built with regulatory compliance at the core. All trade ideas carry mandatory disclaimers. SEBI RIA badge for registered advisors.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- LEADERBOARD PREVIEW -->
+<section class="leader-section" id="leaderboard">
+  <div class="section-inner">
+    <div class="leader-content">
+      <div>
+        <span class="section-label">// leaderboard</span>
+        <h2 class="section-title">Real returns.<br/>Real traders.</h2>
+        <p class="section-sub" style="margin-bottom: 32px;">India's first broker-verified trader rankings. No self-reported numbers. No Telegram admins faking P&L. Just real performance data, audited quarterly.</p>
+        <a href="#waitlist-section" class="btn-hero" onclick="document.getElementById('waitlist-section').scrollIntoView({behavior:'smooth'});return false;">See full leaderboard →</a>
+      </div>
+      <div class="leaderboard">
+        <div class="lb-header">
+          <span class="lb-title">Top Traders — March 2026</span>
+          <div class="lb-filter">
+            <span class="lb-tab active">Monthly</span>
+            <span class="lb-tab">Weekly</span>
+            <span class="lb-tab">YTD</span>
+          </div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank top">#1</div>
+          <div class="avatar av-green" style="width:36px;height:36px;font-size:12px">RS</div>
+          <div class="lb-info">
+            <div class="lb-name">Rahul Sharma</div>
+            <div class="lb-sub">F&O · Zerodha verified</div>
+          </div>
+          <div class="lb-verified">✓</div>
+          <div class="lb-stats">
+            <div class="lb-return">+127.4%</div>
+            <div class="lb-trades">84 trades</div>
+          </div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank top">#2</div>
+          <div class="avatar av-amber" style="width:36px;height:36px;font-size:12px">AM</div>
+          <div class="lb-info">
+            <div class="lb-name">Arjun Mehta</div>
+            <div class="lb-sub">Equity · Groww verified</div>
+          </div>
+          <div class="lb-verified">✓</div>
+          <div class="lb-stats">
+            <div class="lb-return">+94.1%</div>
+            <div class="lb-trades">31 trades</div>
+          </div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank top">#3</div>
+          <div class="avatar av-blue" style="width:36px;height:36px;font-size:12px">PK</div>
+          <div class="lb-info">
+            <div class="lb-name">Priya Krishnan</div>
+            <div class="lb-sub">Options · Upstox verified</div>
+          </div>
+          <div class="lb-verified">✓</div>
+          <div class="lb-stats">
+            <div class="lb-return">+78.3%</div>
+            <div class="lb-trades">156 trades</div>
+          </div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">#4</div>
+          <div class="avatar" style="width:36px;height:36px;font-size:12px;background:rgba(139,92,246,0.15);color:#a78bfa;border:1px solid rgba(139,92,246,0.3)">VR</div>
+          <div class="lb-info">
+            <div class="lb-name">Vikram Rao</div>
+            <div class="lb-sub">Swing · Angel verified</div>
+          </div>
+          <div class="lb-verified">✓</div>
+          <div class="lb-stats">
+            <div class="lb-return">+61.9%</div>
+            <div class="lb-trades">47 trades</div>
+          </div>
+        </div>
+        <div class="lb-row">
+          <div class="lb-rank">#5</div>
+          <div class="avatar" style="width:36px;height:36px;font-size:12px;background:rgba(20,184,166,0.15);color:#2dd4bf;border:1px solid rgba(20,184,166,0.3)">SN</div>
+          <div class="lb-info">
+            <div class="lb-name">Sneha Nair</div>
+            <div class="lb-sub">Commodities · Kotak verified</div>
+          </div>
+          <div class="lb-verified">✓</div>
+          <div class="lb-stats">
+            <div class="lb-return">+53.2%</div>
+            <div class="lb-trades">62 trades</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- COMPLIANCE -->
+<section class="compliance-section" id="compliance">
+  <div class="section-inner">
+    <span class="section-label">// built for India</span>
+    <h2 class="section-title">Compliant, secure,<br/>and SEBI-aware.</h2>
+    <p class="section-sub">We built TradeCircle knowing that investment advice in India is regulated. Every decision we made reflects that.</p>
+    <div class="compliance-grid">
+      <div class="comp-card">
+        <span class="comp-icon">🔐</span>
+        <div class="comp-title">SEBI Disclaimers</div>
+        <div class="comp-desc">Mandatory risk disclosures on every post. No post can look like investment advice without a SEBI-mandated disclaimer.</div>
+      </div>
+      <div class="comp-card">
+        <span class="comp-icon">🏦</span>
+        <div class="comp-title">Broker API Security</div>
+        <div class="comp-desc">Read-only access only. We never store your trading password. Data is encrypted and stored on Indian servers.</div>
+      </div>
+      <div class="comp-card">
+        <span class="comp-icon">📋</span>
+        <div class="comp-title">SEBI RIA Badges</div>
+        <div class="comp-desc">SEBI-registered Investment Advisors get a verified badge, letting users identify who is legally authorized to give advice.</div>
+      </div>
+      <div class="comp-card">
+        <span class="comp-icon">🔎</span>
+        <div class="comp-title">Manipulation Detection</div>
+        <div class="comp-desc">AI-powered system flags coordinated pump-and-dump patterns, fake positivity, and suspicious account behaviour.</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section" id="waitlist-section">
+  <div class="section-inner">
+    <div class="cta-tag">🇮🇳 Made in India for Indian Traders</div>
+    <h2>Join the waitlist.<br/>Trade with <span style="color:var(--accent)">proof.</span></h2>
+    <p>50,000+ traders are already on the list. Get early access and a verified trader badge on launch day.</p>
+
+    <!-- Brevo Waitlist Form -->
+    <form id="brevo-form" style="max-width:420px;margin:0 auto;">
+      <div class="cta-input-row">
+        <input
+          type="email"
+          id="brevo-email"
+          class="cta-input"
+          placeholder="your@email.com"
+          required
+          autocomplete="email"
+        />
+        <button type="submit" class="btn-hero" id="brevo-btn" style="white-space:nowrap;border:none;cursor:pointer;">
+          Get access
+        </button>
+      </div>
+      <div id="brevo-msg" style="margin-top:14px;font-size:13px;display:none;"></div>
+    </form>
+
+  </div>
+</section>
+
+<script>
+(function() {
+  var BREVO_URL = '';
+
+  var form  = document.getElementById('brevo-form');
+  var btn   = document.getElementById('brevo-btn');
+  var msg   = document.getElementById('brevo-msg');
+  var input = document.getElementById('brevo-email');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+    var email = input.value.trim();
+    if (!email) return;
+
+    btn.textContent = 'Joining...';
+    btn.disabled = true;
+    btn.style.opacity = '0.75';
+    msg.style.display = 'none';
+
+    /* Brevo embed forms accept a POST with EMAIL field via no-cors fetch */
+    var body = new FormData();
+    body.append('EMAIL', email);
+    body.append('email_address_check', '');
+    body.append('locale', 'en');
+
+    fetch(BREVO_URL, { method: 'POST', body: body, mode: 'no-cors' })
+      .then(function() {
+        /* no-cors always resolves (opaque response) — treat as success */
+        btn.textContent = '✓ You\'re on the list!';
+        btn.style.background = '#00d4a0';
+        btn.style.opacity = '1';
+        input.value = '';
+        input.disabled = true;
+
+        msg.style.display = 'block';
+        msg.style.color = '#00d4a0';
+        msg.innerHTML = '🎉 Welcome to TradeCircle! Check your inbox for a confirmation email.';
+      })
+      .catch(function() {
+        btn.textContent = 'Get access';
+        btn.disabled = false;
+        btn.style.opacity = '1';
+        msg.style.display = 'block';
+        msg.style.color = '#ff4d6a';
+        msg.innerHTML = '⚠ Something went wrong. Please try again or email us directly.';
+      });
+  });
+})();
+</script>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-inner">
+    <div class="footer-left">
+      <a href="#" class="logo" style="font-size:16px">
+        <span class="logo-dot"></span>TradeCircle
+      </a>
+      <span class="footer-copy">© 2026 TradeCircle Technologies Pvt. Ltd.</span>
+    </div>
+    <div class="footer-links">
+      <a href="#">Privacy</a>
+      <a href="#">Terms</a>
+      <a href="#">Disclaimer</a>
+      <a href="#">Contact</a>
+    </div>
+    <div class="footer-sebi">
+      <span class="sebi-dot"></span>
+      Investment in securities market is subject to market risks. Read all related documents carefully.
+    </div>
+  </div>
+</footer>
+
+<script>
+(function() {
+  var BREVO_URL = 'https://93687e10.sibforms.com/serve/MUIFAIHOv0jR2fd-KGpE-Fd7OzSuL0bHH-_zfIkS16YBwfGI1YeL-kQluIwsREbAZmFMsnq72gh3hZBVxurmIQxJCcxRRk9zri6J5jgI-0PhUdR3eCbwzRoFyndfEfX1DXuMpxNqRgwp0F1Fkuxt77JCkYPNeDZcL9UboxmPyyYRBtc3WOsr7hSTrWx1Irai11UXKHgcIkvSV7e3tw==';
+  var miniForm  = document.getElementById('nav-mini-form');
+  var navBtn    = document.getElementById('nav-cta-btn');
+  var waitlist  = document.getElementById('waitlist-section');
+
+  /* Show mini form in nav after user scrolls past the hero waitlist section */
+  window.addEventListener('scroll', function() {
+    if (!waitlist) return;
+    var rect = waitlist.getBoundingClientRect();
+    if (rect.bottom < 0) {
+      miniForm.classList.add('visible');
+      navBtn.style.display = 'none';
+    } else {
+      miniForm.classList.remove('visible');
+      navBtn.style.display = '';
+    }
+  }, { passive: true });
+
+  window.submitNavEmail = function() {
+    var input = document.getElementById('nav-email');
+    var btn   = document.getElementById('nav-btn');
+    var msg   = document.getElementById('nav-msg');
+    var email = input.value.trim();
+    if (!email || !email.includes('@')) { input.focus(); return; }
+
+    btn.textContent = '...';
+    btn.disabled = true;
+
+    var body = new FormData();
+    body.append('EMAIL', email);
+    body.append('email_address_check', '');
+    body.append('locale', 'en');
+
+    fetch(BREVO_URL, { method: 'POST', body: body, mode: 'no-cors' })
+      .then(function() {
+        btn.style.display = 'none';
+        input.style.display = 'none';
+        msg.style.display = 'inline';
+      })
+      .catch(function() {
+        btn.textContent = 'Join waitlist';
+        btn.disabled = false;
+      });
+  };
+})();
+</script>
+</body>
+</html>
